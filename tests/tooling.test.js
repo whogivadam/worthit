@@ -56,6 +56,8 @@ test('package.json exposes every script the workflows and docs call', () => {
     'publish:edge',
     'chrome:zip',
     'edge:zip',
+    'safari:project',
+    'safari:build-number',
     'prepare',
   ]) {
     assert.equal(typeof pkg.scripts[script], 'string', `missing npm script: ${script}`);
@@ -341,6 +343,7 @@ test('the packaging ignore list excludes everything that is not runtime code', a
     'web-ext-artifacts',
     'dist',
     'coverage',
+    'safari',
     '.husky',
     'amo-metadata.json',
     'package.json',
