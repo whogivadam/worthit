@@ -128,3 +128,19 @@ const root = path.join(import.meta.dirname, '..');
   fs.writeFileSync(target, drawIcon(size));
   console.error(`build-icons: wrote icons/icon-${size}.png`);
 });
+
+// The macOS app icon, which is not part of the extension.
+//
+// Apple's web-extension packager builds the AppIcon asset set from the largest
+// icon the manifest declares. Fed only the 128px extension icon it has nothing
+// to put in the 1024 slot the App Store requires, so that slot comes out soft.
+// scripts/safari-project.sh copies this file into the build tree and declares
+// it there -- never in the committed manifest, which would put an icon no
+// browser uses into the zip that goes to the three other stores.
+//
+// Opaque, like the others, and for one more reason: the App Store rejects an
+// app icon with an alpha channel.
+const SAFARI_ICON = 1024;
+fs.mkdirSync(path.join(root, 'safari'), { recursive: true });
+fs.writeFileSync(path.join(root, 'safari', `icon-${SAFARI_ICON}.png`), drawIcon(SAFARI_ICON));
+console.error(`build-icons: wrote safari/icon-${SAFARI_ICON}.png`);

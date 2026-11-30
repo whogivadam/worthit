@@ -5,6 +5,11 @@
 // _locales/. One zip is submitted to both stores, so nothing here may be
 // browser-specific.
 // Verified after every build by scripts/check-zip.mjs.
+//
+// `safari/` is the macOS app icon, which belongs to the App Store build and not
+// to the extension: scripts/safari-project.sh copies it into the generated
+// Xcode project. No browser reads it, and check-zip refuses an icon the
+// manifest does not reference, so it must not be in the zip.
 export default {
   ignoreFiles: [
     'tests',
@@ -14,6 +19,7 @@ export default {
     'node_modules',
     'web-ext-artifacts',
     'build',
+    'safari',
     'dist',
     'coverage',
     '.husky',

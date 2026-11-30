@@ -30,6 +30,8 @@
     "chrome:listing": "node scripts/chrome-listing.js",
     "check-privacy": "node scripts/check-privacy.mjs",
     "measure-popup": "node scripts/measure-popup.mjs",
+    "safari:project": "bash scripts/safari-project.sh",
+    "safari:build-number": "node scripts/safari-build-number.mjs",
     "prepare": "husky"
   },
   "lint-staged": {
