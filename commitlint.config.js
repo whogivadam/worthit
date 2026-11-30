@@ -28,6 +28,7 @@ const SCOPES = [
   'ci',
   'deps',
   'release',
+  'safari',
   'repo',
 ];
 

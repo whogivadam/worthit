@@ -42,6 +42,7 @@ jobs:
             ci
             deps
             release
+            safari
             repo
           requireScope: true
           # Only the trailing period is rejected here. Dependabot writes
