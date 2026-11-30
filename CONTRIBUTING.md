@@ -68,8 +68,10 @@ type(scope): imperative summary
 `revert`. Nothing else.
 
 **Scopes** — `popup`, `overlay`, `parser`, `rates`, `background`, `calc`, `manifest`, `tests`,
-`ci`, `deps`, `release`, `repo`. Nothing else. `repo` means repository meta: README, CONTRIBUTING,
-SECURITY, PRIVACY, LICENSE, templates, editor/lint/commit configs.
+`ci`, `deps`, `release`, `safari`, `repo`. Nothing else. `safari` means the Safari/macOS App Store
+package — the generated Xcode project and the scripts around it, which no other store needs. `repo`
+means repository meta: README, CONTRIBUTING, SECURITY, PRIVACY, LICENSE, templates,
+editor/lint/commit configs.
 
 Example:
 
