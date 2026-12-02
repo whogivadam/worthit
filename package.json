@@ -46,7 +46,7 @@
     "globals": "17.14.0",
     "husky": "9.1.7",
     "jsdom": "31.0.1",
-    "lint-staged": "17.6.1",
+    "lint-staged": "17.6.3",
     "web-ext": "10.8.0"
   }
 }
