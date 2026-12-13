@@ -48,11 +48,16 @@ On first run the popup asks for your income once, and never asks again:
 
 - a monthly after-tax salary, or an hourly after-tax rate
 - hours worked per week (40 by default)
+- fixed monthly expenses — optional: rent, loans and bills, as one number in your home currency
 - your home currency, pre-filled from your browser locale
 - the interface language, pre-filled from your browser language: English, Swedish, French, German,
   Spanish, Brazilian Portuguese, Japanese, or Chinese (Simplified or Traditional)
 
-The hourly rate is `monthly / (hours_per_week * 52 / 12)`.
+The hourly rate is `monthly / (hours_per_week * 52 / 12)`. Fixed monthly expenses, when you enter
+them, come off the month before that division, so a price is weighed against what is actually left
+to spend rather than against the whole salary: `(monthly - expenses) / (hours_per_week * 52 / 12)`.
+An hourly rate is taken up to a month the same way, so both income modes agree. Left empty, nothing
+changes.
 
 Changing the language takes effect at once, in the popup and in the badges already on the page, and
 is saved as you pick it rather than on **SAVE**. Numbers follow the language's decimal separator:
@@ -86,7 +91,8 @@ ships its source exactly as written.
 
 ## Privacy
 
-No data is collected, and nothing you enter or look at leaves your browser. Your income, settings
+No data is collected, and nothing you enter or look at leaves your browser. Your income, your fixed
+monthly expenses if you enter them, your settings
 and check history live only in `browser.storage.local` on your own machine; `storage.sync` is never
 used. The one outbound request the extension makes is for public exchange rates, with a fixed query
 that is identical for every user and contains no information about you.

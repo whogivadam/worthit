@@ -71,6 +71,7 @@ before badges appear.
 ### 2. Use these settings, so the figures match the listing text
 
 - income: **monthly, 25000**
+- fixed monthly expenses: **empty**
 - hours per week: **40**
 - home currency: **SEK**
 - badges: **on**
@@ -94,7 +95,7 @@ toolbar to save; it writes a PNG at exactly that size.
 | File | Page | What must be visible |
 | --- | --- | --- |
 | `01-popup-result.png` | popup, over `se-shop.html` | a price entered, the large `3 h 46 min`, "of your life", the framing line (`Half your workday`), the eight-block workday bar part-filled, COPY, and history rows with the running total |
-| `02-settings.png` | popup, SETTINGS | income mode, the monthly field filled in, hours per week, home currency, and the badges toggle |
+| `02-settings.png` | popup, SETTINGS | income mode, the monthly field filled in, the empty fixed-expenses field with its hint, hours per week, home currency, and the badges toggle |
 | `03-overlay-se.png` | `harness/se-shop.html` | the product grid with red badges on `18 999 kr`, `1 299 kr`, the split price, `499:-` and `2 499:99` — and visibly none on `RTX 4090` or the date in the footer |
 | `04-overlay-us.png` | `harness/us-shop.html` | the row list with badges on `$89.99`, `US$199.95`, `$1,249.00` and both ends of `$19 - $34`, showing USD converted into SEK |
 | `05-rate-status.png` | popup, footer | `Rates updated <date> · ExchangeRate-API`, the "Rates by ExchangeRate-API" attribution link and the REFRESH button |
