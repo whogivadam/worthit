@@ -1,7 +1,7 @@
 # Worth It?
 
-A browser extension for Firefox, Chrome and Edge that turns any price into the time it costs you:
-the hours of work needed to pay for it, based on your own after-tax income.
+A browser extension for Firefox, Chrome, Edge and Safari that turns any price into the time it costs
+you: the hours of work needed to pay for it, based on your own after-tax income.
 
 Prices on a page get a small red badge — `3h45m`, `2.5d` once it passes a working day, or `1y23d`
 once it passes a work year (`hours_per_week * 52` hours) — and the popup lets you check any amount
@@ -26,6 +26,11 @@ A price is a number until you know what it costs you. Hours are harder to ignore
 - **Edge** — install from Microsoft Edge Add-ons:
   <https://microsoftedge.microsoft.com/addons/detail/worth-it/mmjliacccebkkafagabhdjopffiocoma>
 
+- **Safari** — install from the Mac App Store:
+  <https://apps.apple.com/app/worth-it-prices-in-hours/id6838958669>
+  It installs as a small macOS app that holds the extension. Open the app once, then turn on
+  **Worth It?** in Safari → **Settings** → **Extensions**.
+
 - **Development** — load it from source, no build step needed:
   - *Firefox*: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and
     pick `manifest.json` in the repository root. It is removed when Firefox restarts, and Firefox may
@@ -36,11 +41,12 @@ A price is a number until you know what it costs you. Hours are harder to ignore
   - *Edge*: open `edge://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick
     the repository root. It runs the same service worker as Chrome.
 
-Requires Firefox 140 or newer, Firefox for Android 142 or newer, Chrome 148 or newer, or Edge 148 or
-newer. One build serves every browser: `manifest.json` declares a background event page for Firefox
-and a service worker for Chrome and Edge, so there is no second manifest. How each store is
-published: [docs/chrome/README.md](docs/chrome/README.md) for Chrome,
-[docs/edge/README.md](docs/edge/README.md) for Edge.
+Requires Firefox 140 or newer, Firefox for Android 142 or newer, Chrome 148 or newer, Edge 148 or
+newer, or Safari on macOS 27.2 or newer. One build serves every browser: `manifest.json` declares a
+background event page for Firefox and Safari and a service worker for Chrome and Edge, so there is
+no second manifest. How each store is published: [docs/chrome/README.md](docs/chrome/README.md) for
+Chrome, [docs/edge/README.md](docs/edge/README.md) for Edge,
+[docs/safari/README.md](docs/safari/README.md) for Safari.
 
 ## Using it
 
