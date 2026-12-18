@@ -13,7 +13,7 @@ by hand, in your currency or another one.
 
 ## Why
 
-A price is a number until you know what it costs you. Hours are harder to ignore than kronor.
+A price is just a number until you see what it costs you. An amount of money is easy to shrug off; hours of your working life are not.
 
 ## Install
 
