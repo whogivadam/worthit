@@ -142,33 +142,55 @@
         />
       </fieldset>
 
-      <label class="field">
-        <span data-i18n="settings.hoursPerWeek"></span>
-        <input id="hours-per-week" type="text" inputmode="decimal" autocomplete="off" />
-      </label>
-
-      <label class="field">
-        <span data-i18n="settings.homeCurrency"></span>
-        <div class="combo" data-combo="home-currency">
+      <!--
+        Paired rather than stacked: Settings is held to the stores' 600px popup
+        cap by scripts/measure-popup.mjs, and a fourth stacked field plus a hint
+        does not fit under it. The hint spans its row, directly under the field
+        it describes, and is named by that field through aria-describedby. #161
+      -->
+      <div class="row">
+        <label class="field">
+          <span data-i18n="settings.monthlyExpenses"></span>
           <input
-            id="home-currency"
-            class="combo-input"
+            id="monthly-expenses"
             type="text"
-            role="combobox"
+            inputmode="decimal"
             autocomplete="off"
-            aria-expanded="false"
-            aria-autocomplete="list"
-            aria-controls="home-currency-list"
-            data-i18n-aria-label="settings.homeCurrency"
+            aria-describedby="monthly-expenses-hint"
+            data-i18n-aria-label="settings.monthlyExpenses"
           />
-          <ul id="home-currency-list" class="combo-list" role="listbox" hidden></ul>
-        </div>
-      </label>
+        </label>
+        <label class="field">
+          <span data-i18n="settings.hoursPerWeek"></span>
+          <input id="hours-per-week" type="text" inputmode="decimal" autocomplete="off" />
+        </label>
+        <p id="monthly-expenses-hint" class="hint" data-i18n="settings.monthlyExpensesHint"></p>
+      </div>
 
-      <label class="field">
-        <span data-i18n="settings.language"></span>
-        <select id="language"></select>
-      </label>
+      <div class="row">
+        <label class="field">
+          <span data-i18n="settings.homeCurrency"></span>
+          <div class="combo" data-combo="home-currency">
+            <input
+              id="home-currency"
+              class="combo-input"
+              type="text"
+              role="combobox"
+              autocomplete="off"
+              aria-expanded="false"
+              aria-autocomplete="list"
+              aria-controls="home-currency-list"
+              data-i18n-aria-label="settings.homeCurrency"
+            />
+            <ul id="home-currency-list" class="combo-list" role="listbox" hidden></ul>
+          </div>
+        </label>
+
+        <label class="field">
+          <span data-i18n="settings.language"></span>
+          <select id="language"></select>
+        </label>
+      </div>
 
       <label class="check">
         <input id="overlay-enabled" type="checkbox" />

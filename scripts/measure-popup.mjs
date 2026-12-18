@@ -114,6 +114,7 @@ function showSettings(firstRun) {
   document.querySelector('input[name="income-mode"][value="monthly"]').checked = true;
   $('monthly').value = '42000';
   $('hourly').value = '';
+  $('monthly-expenses').value = '18500';
   $('hours-per-week').value = '40';
   $('home-currency').value = '\\u{1F1F8}\\u{1F1EA} SEK kr';
   fillLanguageSelect();

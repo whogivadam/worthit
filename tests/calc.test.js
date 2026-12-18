@@ -32,6 +32,85 @@ test('both income modes agree for equivalent inputs', () => {
   );
 });
 
+// --- fixed monthly expenses (#161) ----------------------------------------
+
+// Rent, loans and bills are spent before any of the income is available for a
+// purchase, so they come off the month before it is divided into hours.
+// 30000 less 12000 over 173.33 monthly hours is 103.85/h, not 173.08/h.
+const EXPENSES = {
+  incomeMode: 'monthly',
+  monthly: 30000,
+  monthlyExpenses: 12000,
+  hoursPerWeek: 40,
+};
+const NET_RATE = (30000 - 12000) / ((40 * 52) / 12);
+
+test('fixed monthly expenses come off the month before it becomes an hourly rate', () => {
+  assert.equal(calc.hourlyRate(EXPENSES), NET_RATE);
+  assert.ok(calc.hourlyRate(EXPENSES) < calc.hourlyRate(MONTHLY), 'and the rate drops');
+  assert.equal(calc.monthlyHours(40), (40 * 52) / 12);
+  assert.equal(calc.monthlyHours(0), 0);
+});
+
+test('no expenses leaves every existing figure untouched', () => {
+  // Settings written before this field existed simply have no key, and
+  // content/content.js reads stored settings without merging defaults -- so
+  // absent, empty, zero and unparseable all have to mean the same thing.
+  [undefined, null, '', 0, 'abc', NaN].forEach((value) => {
+    const settings = Object.assign({}, MONTHLY, { monthlyExpenses: value });
+    assert.equal(calc.hourlyRate(settings), RATE, `monthlyExpenses: ${String(value)}`);
+  });
+  // and a negative is not a windfall
+  assert.equal(calc.hourlyRate(Object.assign({}, MONTHLY, { monthlyExpenses: -5000 })), RATE);
+});
+
+test('both income modes still agree once expenses are subtracted', () => {
+  // The hourly rate goes up to a month through hours per week, the expenses
+  // come off there, and it comes back down.
+  const fromHourly = calc.hourlyRate({
+    incomeMode: 'hourly',
+    hourly: RATE,
+    monthlyExpenses: 12000,
+    hoursPerWeek: 40,
+  });
+  assert.equal(fromHourly, NET_RATE);
+  assert.equal(calc.hourlyRate(EXPENSES), fromHourly);
+});
+
+test('hours per week counts in hourly mode only once there is something to subtract', () => {
+  const bare = { incomeMode: 'hourly', hourly: 250 };
+  assert.equal(calc.hourlyRate(Object.assign({ hoursPerWeek: 20 }, bare)), 250);
+  assert.equal(calc.hourlyRate(Object.assign({ hoursPerWeek: 0 }, bare)), 250);
+
+  // 250/h over a 20-hour week is 86.67 hours a month, so 1000 of fixed costs
+  // is worth more per hour than the same 1000 over a 40-hour week.
+  const short = calc.monthlyHours(20);
+  const long = calc.monthlyHours(40);
+  const withCosts = (hoursPerWeek) =>
+    calc.hourlyRate({ incomeMode: 'hourly', hourly: 250, monthlyExpenses: 1000, hoursPerWeek });
+  assert.equal(withCosts(20), (250 * short - 1000) / short);
+  assert.equal(withCosts(40), (250 * long - 1000) / long);
+  assert.ok(withCosts(20) < withCosts(40));
+
+  // with expenses in play there is no month to subtract from without hours
+  assert.equal(
+    calc.hourlyRate({ incomeMode: 'hourly', hourly: 250, monthlyExpenses: 1000, hoursPerWeek: 0 }),
+    0
+  );
+});
+
+test('expenses at or above the income yield no rate, never a negative one', () => {
+  const swallowed = Object.assign({}, MONTHLY, { monthlyExpenses: 30000 });
+  assert.equal(calc.hourlyRate(swallowed), 0);
+  assert.equal(calc.hourlyRate(Object.assign({}, MONTHLY, { monthlyExpenses: 45000 })), 0);
+  assert.equal(
+    calc.hourlyRate({ incomeMode: 'hourly', hourly: 100, monthlyExpenses: 1e6, hoursPerWeek: 40 }),
+    0
+  );
+  // which is what makes the popup refuse it on SAVE: a 0 rate shows nothing
+  assert.equal(calc.priceToTime(1299, calc.hourlyRate(swallowed)), null);
+});
+
 test('hours per week other than 40 scales the rate and the workday', () => {
   const part = { incomeMode: 'monthly', monthly: 30000, hoursPerWeek: 20 };
   // Half the hours for the same salary is twice the hourly rate.

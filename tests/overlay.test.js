@@ -689,6 +689,31 @@ test('switching the overlay off removes the badges without a reload', async () =
   assert.equal(page.badges().length, 1);
 });
 
+test('fixed monthly expenses re-price the page without a reload', async () => {
+  // #161. 30000 a month is 173.08/h and 1299 kr is 7h30m; take 12000 of rent,
+  // loans and bills off first and the same price costs 12.5 hours -- past one
+  // workday, so the badge switches to days.
+  const page = await mount('<p>1 299 kr</p>');
+  assert.deepEqual(page.labels(), ['7h30m']);
+
+  await page.change({
+    settings: Object.assign({}, DEFAULT_STORED.settings, { monthlyExpenses: 12000 }),
+  });
+  assert.deepEqual(page.labels(), ['1.6d']);
+
+  await page.change({ settings: DEFAULT_STORED.settings });
+  assert.deepEqual(page.labels(), ['7h30m'], 'and back again');
+});
+
+test('expenses at or above the income withhold every badge', async () => {
+  // A zero rate is not a figure to show: the overlay goes quiet rather than
+  // badging a price with nothing behind it.
+  const page = await mount('<p>1 299 kr</p>', {
+    settings: Object.assign({}, DEFAULT_STORED.settings, { monthlyExpenses: 30000 }),
+  });
+  assert.deepEqual(page.labels(), []);
+});
+
 test('switching the language re-badges the page without a reload', async () => {
   // Language lives inside settings, so it takes the same path a currency change
   // does: every badge is removed and the page rescanned. Nothing is patched in

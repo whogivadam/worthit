@@ -38,6 +38,26 @@ test('every language carries exactly the same keys', () => {
   });
 });
 
+test('every key the popup markup asks for has a string in every language', () => {
+  // popup.html carries no English at all: each data-i18n* attribute names a key
+  // that popup.js fills in. A key that is not in the table renders as its own
+  // name -- 'settings.monthlyExpenses' sitting in the form -- and nothing else
+  // would catch it, since the markup is never compared against the table.
+  const markup = read('popup/popup.html');
+  const keys = [...markup.matchAll(/data-i18n(?:-title|-aria-label)?="([\w.]+)"/g)].map(
+    (match) => match[1]
+  );
+  assert.ok(keys.length > 20, `expected the popup to be tagged, found ${keys.length}`);
+  [...new Set(keys)].forEach((key) => {
+    i18n.LANGUAGES.forEach((language) => {
+      assert.ok(
+        typeof i18n.MESSAGES[language][key] === 'string',
+        `${language} has no string for ${key}, which popup.html asks for`
+      );
+    });
+  });
+});
+
 test('a translation keeps the placeholders of the string it translates', () => {
   // '{days} dagar' is fine; 'dagar' alone would render a sentence with the
   // number silently dropped, and nothing else would catch it.
@@ -563,6 +583,82 @@ test('saved decimals come back in Settings the way the language writes them', as
   const saved = german.saved.filter((u) => u.settings).pop().settings;
   assert.equal(saved.hourly, 32.5);
   assert.equal(saved.hoursPerWeek, 37.5);
+});
+
+// --- fixed monthly expenses, through the popup (#161) ----------------------
+
+const tick = (window) => new Promise((resolve) => window.setTimeout(resolve, 0));
+
+test('fixed monthly expenses are saved and reach the figure at once', async () => {
+  // 25000 a month over a 40-hour week is 144.23/h, so 1299 kr is 9 h. Take
+  // 10000 of rent, loans and bills off first and it is 86.54/h, so the same
+  // price costs 15 h 1 min of what is actually left.
+  const { window, document, saved } = await openPopup('en');
+  document.getElementById('price').value = '1299';
+  document.getElementById('price').dispatchEvent(
+    new window.KeyboardEvent('keydown', { key: 'Enter' })
+  );
+  assert.equal(document.getElementById('time').textContent, '9 h');
+
+  document.getElementById('open-settings').click();
+  assert.equal(document.getElementById('monthly-expenses').value, '', 'empty until it is set');
+
+  document.getElementById('monthly-expenses').value = '10000';
+  document.getElementById('save-settings').click();
+  await tick(window);
+
+  assert.equal(saved.filter((u) => u.settings).pop().settings.monthlyExpenses, 10000);
+  assert.equal(document.getElementById('view-main').hidden, false, 'Settings closes');
+  assert.equal(
+    document.getElementById('time').textContent,
+    '15 h 1 min',
+    'and the figure is repriced without reopening the popup'
+  );
+});
+
+test('an empty expenses field comes back empty, not as a zero to delete', async () => {
+  const { window, document } = await openPopup('de', 'de-DE', { settings: { monthlyExpenses: 0 } });
+  document.getElementById('open-settings').click();
+  assert.equal(document.getElementById('monthly-expenses').value, '');
+
+  // and what is entered comes back the way the language writes it
+  document.getElementById('monthly-expenses').value = '1234,5';
+  document.getElementById('save-settings').click();
+  await tick(window);
+  document.getElementById('open-settings').click();
+  assert.equal(document.getElementById('monthly-expenses').value, '1234,5');
+});
+
+test('expenses at or above the income are refused on save, with their own message', async () => {
+  const { window, document, saved } = await openPopup('en');
+  document.getElementById('open-settings').click();
+  document.getElementById('monthly-expenses').value = '25000';
+  document.getElementById('save-settings').click();
+  await tick(window);
+
+  const error = document.getElementById('settings-error');
+  assert.equal(error.hidden, false);
+  assert.equal(error.textContent, i18n.MESSAGES.en['settings.errorExpenses']);
+  assert.notEqual(error.textContent, i18n.MESSAGES.en['settings.errorMonthly']);
+  // Letting it through would leave a zero rate, which is an unconfigured
+  // extension: the popup would reopen first-run Settings forever.
+  assert.equal(document.getElementById('view-settings').hidden, false, 'Settings stays open');
+  assert.deepEqual(saved.filter((update) => update.settings), [], 'and nothing is written');
+});
+
+test('a missing income is still reported as a missing income', async () => {
+  // Both are wrong at once; the income is the one to fix first.
+  const { window, document } = await openPopup('en', 'en-US', { settings: { monthly: 0 } });
+  document.getElementById('open-settings').click();
+  document.getElementById('monthly').value = '';
+  document.getElementById('monthly-expenses').value = '9000';
+  document.getElementById('save-settings').click();
+  await tick(window);
+
+  assert.equal(
+    document.getElementById('settings-error').textContent,
+    i18n.MESSAGES.en['settings.errorMonthly']
+  );
 });
 
 test('the language picker lists every language in its own language', async () => {
