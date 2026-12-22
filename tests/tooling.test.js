@@ -535,7 +535,7 @@ test('every locale of the listing makes the same privacy claims', () => {
       'pt-BR': /não há análise, telemetria/i,
       ja: /アナリティクス、テレメトリー/,
       'zh-CN': /没有数据分析、遥测/,
-      'zh-TW': /沒有數據分析、遙測/,
+      'zh-TW': /沒有資料分析、遙測/,
     },
     {
       claim: 'no third-party script, font or CDN',
