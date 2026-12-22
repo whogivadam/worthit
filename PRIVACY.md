@@ -8,6 +8,7 @@ machine.**
 Everything the extension knows lives in `browser.storage.local`, on your computer only:
 
 - your income (monthly after-tax salary or hourly after-tax rate) and hours worked per week
+- your fixed monthly expenses, if you choose to enter them — one number, not what they are spent on
 - your home currency and whether the overlay is on
 - your per-site settings ("disable on this site", "force currency on this site")
 - your last 20 manual checks, so the popup can show a history and a running total

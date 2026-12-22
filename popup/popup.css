@@ -280,6 +280,36 @@ fieldset input[type="text"]:last-child {
   letter-spacing: 0.08em;
 }
 
+/* Two fields on one row, and a hint under both.
+   Settings is a height budget, not a layout preference: the stores clamp the
+   popup to 600px and scroll the rest, so a stacked field costs ~60px of a
+   budget that has ~10px to spare (#107, #161). A grid rather than flex, so the
+   hint can span the pair and sit directly under the field it belongs to. */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  margin: 10px 12px;
+}
+
+.row > .field {
+  margin: 0;
+  min-width: 0;
+}
+
+.row > .hint {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* A column is half the popup; the listbox it drops is not bound by it. Anchored
+   left, it runs the full content width, the way the price row's does. */
+.row .combo-list {
+  width: calc(var(--popup-width) - 24px);
+}
+
 .check,
 .radio {
   display: flex;

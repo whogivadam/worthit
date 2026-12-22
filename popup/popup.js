@@ -50,6 +50,7 @@
       incomeMode: 'monthly',
       monthly: '',
       hourly: '',
+      monthlyExpenses: '',
       hoursPerWeek: 40,
       homeCurrency:
         Currencies.currencyForLanguages(
@@ -602,6 +603,11 @@
     const shown = (value) => (value === '' ? '' : I18n.formatNumber(value));
     $('monthly').value = shown(state.settings.monthly);
     $('hourly').value = shown(state.settings.hourly);
+    // An empty field is what "no fixed expenses" looks like, and a stored 0
+    // means the same thing, so neither comes back as a literal 0 to delete.
+    $('monthly-expenses').value = state.settings.monthlyExpenses
+      ? shown(state.settings.monthlyExpenses)
+      : '';
     $('hours-per-week').value = shown(state.settings.hoursPerWeek);
     $('overlay-enabled').checked = state.settings.overlayEnabled !== false;
     pickers['home-currency'].setValue(state.settings.homeCurrency);
@@ -624,16 +630,30 @@
       incomeMode: mode,
       monthly: readNumber($('monthly').value),
       hourly: readNumber($('hourly').value),
+      monthlyExpenses: readNumber($('monthly-expenses').value),
       hoursPerWeek: readNumber($('hours-per-week').value) || 40,
       homeCurrency: pickers['home-currency'].value() || 'USD',
       overlayEnabled: $('overlay-enabled').checked,
       language: state.settings.language,
     };
 
-    if (Calc.hourlyRate(candidate) <= 0) {
+    const refuse = (key) => {
       $('settings-error').hidden = false;
-      $('settings-error').textContent =
-        mode === 'hourly' ? I18n.t('settings.errorHourly') : I18n.t('settings.errorMonthly');
+      $('settings-error').textContent = I18n.t(key);
+    };
+
+    // The income on its own first, so a missing salary is reported as a missing
+    // salary rather than as expenses that swallow it.
+    if (Calc.hourlyRate(Object.assign({}, candidate, { monthlyExpenses: 0 })) <= 0) {
+      refuse(mode === 'hourly' ? 'settings.errorHourly' : 'settings.errorMonthly');
+      return;
+    }
+
+    // Expenses at or above the income cannot be let through: the rate would be
+    // 0, isConfigured() false, and the popup would reopen first-run Settings
+    // every time rather than showing anything.
+    if (Calc.hourlyRate(candidate) <= 0) {
+      refuse('settings.errorExpenses');
       return;
     }
 
