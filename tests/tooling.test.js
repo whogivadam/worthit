@@ -688,7 +688,7 @@ test('a retry submits only to the stores it was asked for', () => {
   const workflow = read('.github/workflows/release-please.yml');
   const resubmit = workflow.slice(workflow.indexOf('  resubmit:'));
 
-  for (const store of ['amo', 'chrome', 'edge']) {
+  for (const store of ['amo', 'chrome', 'edge', 'safari']) {
     assert.match(
       workflow,
       new RegExp(`^      ${store}:\\n\\s+description:`, 'm'),
@@ -698,7 +698,7 @@ test('a retry submits only to the stores it was asked for', () => {
   // Nothing goes up unasked: each store defaults to off.
   assert.equal(
     (workflow.match(/^\s+default: false$/gm) || []).length,
-    3,
+    4,
     'every store input must default to false',
   );
 
@@ -709,7 +709,7 @@ test('a retry submits only to the stores it was asked for', () => {
   }
 
   // A dispatch that ticks nothing says so instead of building for no reason.
-  assert.match(resubmit, /!inputs\.amo && !inputs\.chrome && !inputs\.edge/);
+  assert.match(resubmit, /!inputs\.amo && !inputs\.chrome && !inputs\.edge && !inputs\.safari/);
 
   // AMO last: it is the only strict step, so it must not stand in front of the
   // two non-blocking ones.
@@ -742,6 +742,24 @@ test('the Edge summaries point at edge:zip, and the Chrome ones at chrome:zip', 
       assert.match(body, /npm run chrome:zip/, `"${heading}" must name chrome:zip`);
     }
   }
+});
+
+test('Safari never fails or blocks a release, and cleans up after itself', () => {
+  const workflow = read('.github/workflows/release-please.yml');
+  const jobs = workflow.slice(workflow.indexOf('\n  safari:'));
+  const [upload, submit] = jobs.split('\n  safari-submit:');
+
+  for (const job of [upload, submit]) {
+    assert.match(job, /^ {4}continue-on-error: true$/m, 'the job must be non-blocking');
+    assert.match(job, /if: \$\{\{ failure\(\) \}\}[\s\S]*::error title=Mac App Store::/);
+  }
+  // Off by default on a retry, and never on a push that released nothing.
+  assert.match(upload, /outputs\.release_created == 'true'/);
+  assert.match(upload, /event_name == 'workflow_dispatch' && inputs\.safari/);
+  // The signing material goes whatever happened before.
+  assert.match(upload, /if: \$\{\{ always\(\) \}\}\n\s+run: scripts\/safari-signing\.sh teardown/);
+  // The submit job depends on an actual upload, not on a masked job result.
+  assert.match(submit, /needs\.safari\.outputs\.uploaded == 'true'/);
 });
 
 test('AMO credentials come only from secrets, and only in the sign steps', () => {
