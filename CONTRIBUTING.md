@@ -118,7 +118,8 @@ release, attaches the unsigned zip to the GitHub Release and submits the same zi
 Chrome Web Store and Microsoft Edge Add-ons for review. Store credentials live only in GitHub
 Actions secrets — `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` for AMO, the five `CHROME_*` secrets listed
 in [docs/chrome/README.md](docs/chrome/README.md) for Chrome, the three `EDGE_*` secrets listed in
-[docs/edge/README.md](docs/edge/README.md) for Edge — and must never appear in the repository.
+[docs/edge/README.md](docs/edge/README.md) for Edge, the eight Apple secrets listed in
+[docs/safari/README.md](docs/safari/README.md) for Safari — and must never appear in the repository.
 
 The release pull request is created with `GITHUB_TOKEN`, which cannot trigger workflows, so no
 checks ever report on it and branch protection shows it as blocked. Merge it with
@@ -140,3 +141,26 @@ step is a previous version still in review. See [docs/chrome/README.md](docs/chr
 **Edge is published from CI.** `npm run publish:edge` uploads the zip and submits it, last of all and
 with `continue-on-error`. Its API key expires on the date shown in Partner Center; a red Edge step is
 usually that or a previous version still in review. See [docs/edge/README.md](docs/edge/README.md).
+
+**Safari is published from CI**, in two jobs of its own: `safari` wraps the release zip in a signed
+macOS app and uploads it, `safari-submit` sends it to App Review. Neither can fail the release. If a
+previous version is still in review, the build is uploaded and the summary says to submit it by hand.
+
+**The Apple certificates and provisioning profiles expire after a year**, and the `safari` job fails
+once they have. To renew:
+
+1. At <https://developer.apple.com/account/resources>, create new **Mac App Distribution** and **Mac
+   Installer Distribution** certificates, and install both in Keychain Access.
+2. Export both, with their private keys, as one password-protected `.p12`.
+3. Regenerate the two Mac App Store provisioning profiles — `com.whogivadam.worthit` and
+   `com.whogivadam.worthit.Extension` — against the new app certificate, and download them.
+4. Update the four secrets (`gh secret set` without a value prompts for the password):
+
+   ```sh
+   base64 -i certs.p12 | gh secret set MAC_CERTS_P12_BASE64
+   gh secret set MAC_CERTS_P12_PASSWORD
+   base64 -i app.provisionprofile | gh secret set MAC_PROFILE_APP_BASE64
+   base64 -i ext.provisionprofile | gh secret set MAC_PROFILE_EXT_BASE64
+   ```
+
+5. Delete the exported files, and retry the release with *Run workflow* and only **safari** ticked.
