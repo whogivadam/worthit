@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/whogivadam/worthit/compare/v0.7.1...v0.8.0) (2026-12-22)
+
+
+### Features
+
+* **safari:** generate the Safari Xcode project from a release zip ([#164](https://github.com/whogivadam/worthit/issues/164)) ([3abd394](https://github.com/whogivadam/worthit/commit/3abd39400616e290e971477b9682d5d581bdd8a6))
+
+
+### Documentation
+
+* **release:** say that Edge needs background.scripts stripped ([#154](https://github.com/whogivadam/worthit/issues/154)) ([968b0af](https://github.com/whogivadam/worthit/commit/968b0af871ba1f9a6b8b7045a2c9a14f1455d2a7))
+* **repo:** add the Mac App Store (Safari) listing to the README ([#174](https://github.com/whogivadam/worthit/issues/174)) ([de54582](https://github.com/whogivadam/worthit/commit/de545821c0241590c821ec3af32ef29bf61039ad))
+* **repo:** refine the README's Why line ([#176](https://github.com/whogivadam/worthit/issues/176)) ([7bd496b](https://github.com/whogivadam/worthit/commit/7bd496b6543a0b486d7a4b03a7c6484e95055fde))
+
 ## [0.7.1](https://github.com/whogivadam/worthit/compare/v0.7.0...v0.7.1) (2026-11-25)
 
 

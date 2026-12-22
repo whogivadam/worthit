@@ -1,6 +1,6 @@
 {
   "name": "worthit",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "private": true,
   "description": "Browser extension for Firefox, Chrome and Edge that converts any price into the hours of work needed to pay for it.",
   "license": "MIT",
@@ -47,6 +47,6 @@
     "husky": "9.1.7",
     "jsdom": "31.0.1",
     "lint-staged": "17.6.3",
-    "web-ext": "10.10.0"
+    "web-ext": "10.8.0"
   }
 }
