@@ -71,10 +71,11 @@ test('the build number is the version packed into decimal fields', async () => {
   assert.equal(buildNumber('0.0.1'), 1);
   assert.equal(buildNumber('0.10.0'), 1000);
   assert.equal(buildNumber('12.0.0'), 120000);
-  // The released version is whatever manifest.json carries, so the one number
-  // that matters is pinned here rather than assumed.
+  // The version about to be released has to be one that packs. Its number is not
+  // pinned: release-please bumps manifest.json, and the release job runs this
+  // suite before it attaches the zip, so a pinned number would fail the release.
   const { version } = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-  assert.equal(buildNumber(version), 701);
+  assert.ok(buildNumber(version) >= 701, `${version} must have a build number past v0.7.1's`);
 });
 
 test('it rises with semver order, which is the whole requirement', async () => {
