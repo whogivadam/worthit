@@ -25,13 +25,16 @@ npm run check-zip    # asserts the zip holds only runtime files
 npm run measure-popup # popup height per language, in headless Chrome
 ```
 
-`measure-popup` is the popup's height budget. Both stores clamp an action popup to 800 x 600 CSS px
-and scroll anything past it, so a view that fits in one language and overflows in another is a bug
+`measure-popup` is the popup's height budget. Chrome, Edge and Firefox clamp an action popup to
+800 x 600 CSS px and scroll anything past it (Safari's maximum is undocumented and unmeasured, so the
+same figure is assumed), so a view that fits in one language and overflows in another is a bug
 ([#107](https://github.com/whogivadam/worthit/issues/107)) — the script renders the real markup with
 the real string table in every language, at the shipped width and 15px narrower for a classic
-scrollbar, and fails if a budgeted view passes 584px or if the footer's rate line wraps. It needs a
-real layout engine, so it drives Chrome (`CHROME_PATH=` to point it elsewhere) and is not part of
-`npm test`, which stays browser-free. Run it after any change to `popup/popup.css`,
+scrollbar, and fails if a budgeted view passes 592px, if a view's height varies by more than one line
+between languages, or if the footer's rate line wraps. The 600px cap is the browsers'; the 8px margin
+under it is ours, because heights shift with each machine's fonts. It needs a real layout engine, so
+it drives Chrome (`CHROME_PATH=` to point it elsewhere) and is not part of `npm test`, which stays
+browser-free. Run it after any change to `popup/popup.css`,
 `popup/popup.html` or a translated string that the popup renders.
 `npm run measure-popup -- --page out.html` writes the harness page itself: open it with
 `?view=settings&lang=de&width=440` to photograph one view for a pull request.

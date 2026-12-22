@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Measures the popup's height, per language, in a real browser.
 //
-// Both stores clamp an action popup to 800x600 CSS px and scroll anything past
+// The browsers clamp an action popup to 800x600 CSS px and scroll anything past
 // it, and there is no sizing API: the only lever is the content's own CSS. The
 // popup is a fixed width with no height budget, so its height falls out of
 // whatever the active language's strings happen to measure -- which is how
@@ -37,12 +37,24 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-// What the stores give us, and what we keep back from it.
-const CAP = 600; // the popup viewport both stores clamp to
-const HEADROOM = 16; // #107: clear the cap by a line, not by a pixel
+// The browsers' number. Not ours to change, and the only real constraint here.
+//
+//   Chrome, Edge  800x600, documented: "The popup's size must be between 25x25
+//                 and 800x600 pixels."
+//                 https://developer.chrome.com/docs/extensions/reference/api/action
+//   Firefox       800x600, hard-coded:
+//                 https://bugzilla.mozilla.org/show_bug.cgi?id=1404626
+//   Safari        UNVERIFIED. Apple documents no maximum and nobody has measured
+//                 one on a device, so 600 is assumed for it until someone does.
+const CAP = 600;
+
+// Our number: slack under the cap, because heights depend on the machine's font
+// fallback and this script runs on whichever machine someone ran it on. #107
+// was a 1px overflow in one language, so 0 would let the next one through. #172
+const HEADROOM = 8;
 const SCROLLBAR = 15; // a classic (space-taking) scrollbar, Windows/Linux
 
-// Views that must fit inside the cap. The main view with a result showing does
+// Which views are held to the budget is also our choice. The main view with a result showing does
 // not and structurally cannot (result + history + site panel + footer); it is
 // measured and reported, but it is not a budget.
 const MUST_FIT = ['settings', 'settings-first-run', 'main-empty'];
@@ -364,7 +376,7 @@ for (const result of results) {
   }
 }
 
-// No view may change by more than one line when the language is switched: that
+// Ours too, not a browser limit: no view may change by more than one line when the language is switched: that
 // is the symptom #107 is about, a scrollbar that depends on the translation.
 const LINE = 20;
 for (const widthCase of widths) {
@@ -384,7 +396,7 @@ for (const widthCase of widths) {
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({ shipped, cap: CAP, budget, results, failures }, null, 2));
 } else {
-  console.log(`popup width ${shipped}px, store cap ${CAP}px, budget ${budget}px\n`);
+  console.log(`popup width ${shipped}px, browser cap ${CAP}px, budget ${budget}px (${HEADROOM}px margin is ours)\n`);
   for (const widthCase of widths) {
     console.log(`at ${widthCase.label}:`);
     const head = ['language', ...plan.views].map((h) => h.padEnd(19)).join('');
