@@ -220,9 +220,8 @@ own, tracked in [#143](https://github.com/whogivadam/worthit/issues/143).
 
 ## Archiving and uploading by hand
 
-**Every Safari release is uploaded by hand until
-[#163](https://github.com/whogivadam/worthit/issues/163) lands**, and the first one had to be: an
-app has no App Store Connect record until a build has been uploaded against it.
+CI does this for every release (see below), so this is the fallback. The first release had to be made
+this way: an app has no App Store Connect record until a build has been uploaded against it.
 
 Signing needs two certificates from the Apple Developer account — **Mac App Distribution** and
 **Mac Installer Distribution** — and a provisioning profile for each of the two bundle identifiers.
@@ -235,7 +234,7 @@ In Xcode, automatic signing with the team selected creates them.
 4. **Product → Archive**, with the scheme set to `Worth It` and the destination to *Any Mac*.
 5. **Distribute App → App Store Connect → Upload**.
 
-The command-line equivalent, which is what #163 automates:
+The command-line equivalent, which `scripts/safari-archive.sh` automates:
 
 ```sh
 xcodebuild -project "build/safari/Worth It/Worth It.xcodeproj" -scheme "Worth It" \
@@ -245,6 +244,54 @@ xcodebuild -project "build/safari/Worth It/Worth It.xcodeproj" -scheme "Worth It
 xcodebuild -exportArchive -archivePath build/safari/WorthIt.xcarchive \
   -exportOptionsPlist <plist> -exportPath build/safari/export
 ```
+
+## Publishing from CI
+
+Two jobs in `.github/workflows/release-please.yml`, run on every release and on *Run workflow* with
+**safari** ticked:
+
+| Job | Runner | Does |
+| --- | --- | --- |
+| `safari` | `xcode-27` | selects Xcode 27.2 or later, downloads the release zip, generates the project, signs, archives, uploads |
+| `safari-submit` | Ubuntu | waits up to 45 minutes for Apple to process the build, then creates or reuses the version, fills in What's New, attaches the build and submits it for review |
+
+Both are `continue-on-error`: a failure turns the job red, annotates the run and writes a summary, but
+the release stays green. A retry skips the upload if the build is already in App Store Connect, which
+refuses the same build number twice.
+
+What's New comes from the changelog: features and fixes in a scope a user can notice, or "Bug fixes
+and improvements." when there are none. It is English in every language of the listing.
+
+An approved version goes live by itself (`AFTER_APPROVAL`).
+
+### Secrets
+
+| Secret | What it is |
+| --- | --- |
+| `APPLE_TEAM_ID` | the ten-character team ID |
+| `ASC_KEY_ID` | ID of an App Store Connect **team** API key with the App Manager role |
+| `ASC_ISSUER_ID` | the issuer ID shown above the list of keys |
+| `ASC_KEY_P8_BASE64` | that key's `.p8` file, base64-encoded; Apple lets you download it once |
+| `MAC_CERTS_P12_BASE64` | the Mac App Distribution **and** Mac Installer Distribution certificates with their private keys, in one `.p12`, base64-encoded |
+| `MAC_CERTS_P12_PASSWORD` | the password it was exported with |
+| `MAC_PROFILE_APP_BASE64` | the Mac App Store profile for `com.whogivadam.worthit`, base64-encoded |
+| `MAC_PROFILE_EXT_BASE64` | the same for `com.whogivadam.worthit.Extension` |
+
+The certificates and profiles expire yearly; `CONTRIBUTING.md` has the renewal steps.
+
+### Submitting by hand
+
+When a previous version is still in review the build is uploaded and nothing else is touched. Once
+that review ends, either run the workflow again with only **safari** ticked, or at
+<https://appstoreconnect.apple.com> add the macOS version, select the uploaded build, fill in What's
+New, and choose **Add for Review** and then **Submit**.
+
+### Why not a ready-made action
+
+`rxliuli/safari-webext-publish-action@v2` was considered. By its author's description it covers the
+same build and submit steps, but whether it works without WXT and for macOS alone was not verified,
+and it would be handed the signing certificates and the API key. The scripts here have no
+dependencies and reuse `safari-project.sh`, which already corrects what the packager gets wrong.
 
 ## App Store Connect
 

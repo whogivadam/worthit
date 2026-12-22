@@ -32,6 +32,7 @@
     "measure-popup": "node scripts/measure-popup.mjs",
     "safari:project": "bash scripts/safari-project.sh",
     "safari:build-number": "node scripts/safari-build-number.mjs",
+    "safari:submit": "node scripts/asc-submit.mjs",
     "prepare": "husky"
   },
   "lint-staged": {
